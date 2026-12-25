@@ -746,9 +746,9 @@ export async function updateWoodInterface() {
     mainSvg.dataset.woodCenterOffset = (pageIndex * PAGE_WIDTH).toString();
 
     if (scrollContainer) {
-        const prevPage = parseInt(scrollContainer.dataset.26Page || '-1', 10);
+        const prevPage = parseInt(scrollContainer.dataset.cs26Page || '-1', 10);
         const pagesChanged = prevPage >= 0 && prevPage !== pageIndex;
-        scrollContainer.dataset.26Page = String(pageIndex);
+        scrollContainer.dataset.cs26Page = String(pageIndex);
 
         if (pagesChanged) {
             requestAnimationFrame(() => {
