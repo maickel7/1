@@ -4,9 +4,9 @@
 import { RAW_CONTENT_BASE } from '../core/config.js';
 import { globalFileTree } from '../core/state.js';
 
-const LOCAL_ROOT = 'CS26';
+const LOCAL_ROOT = '26';
 const DIRECTORY = 'EXTERNAL';
-const INDEX_KEY = 'cs26_local_files';
+const INDEX_KEY = '26_local_files';
 
 export function isNativeApp() {
     try {
@@ -95,7 +95,7 @@ async function ensureLocalCopy(Filesystem, repoPath) {
         writeIndex(index);
         // ✅ إبلاغ واجهة الخشب إن فيه ملف جديد اتحمّل (لتحديث الشكل البصري)
         try {
-            window.dispatchEvent(new CustomEvent('cs26:localFilesChanged', { detail: { path: repoPath } }));
+            window.dispatchEvent(new CustomEvent('26:localFilesChanged', { detail: { path: repoPath } }));
         } catch (e) {}
     }
     const { uri } = await Filesystem.getUri({ path: relPath, directory: DIRECTORY });
@@ -135,7 +135,7 @@ async function openLocalFile(uri) {
     }
     
     console.error('❌ فتح الملف:', lastError);
-    return { ok: false, message: 'الملف اتحفظ على الجهاز بس معرفتش أفتحه تلقائيًا. دوّر عليه في تطبيق الملفات (Android/data ← CS26).' };
+    return { ok: false, message: 'الملف اتحفظ على الجهاز بس معرفتش أفتحه تلقائيًا. دوّر عليه في تطبيق الملفات (Android/data ← 26).' };
 }
 
 export async function pruneUnusedFiles() {

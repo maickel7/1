@@ -12,11 +12,22 @@ import { globalFileTree, currentGroup, currentFolder, setCurrentFolder } from '.
 import { updateDynamicSizes, fetchGlobalTree, refreshGlobalTree } from '../core/group-loader.js';
 import { isNativeApp } from '../features/sync-local.js';
 import { isOnlineNow, onNetworkChange, setupNetworkMonitor } from '../core/network.js';
-import {setupGroupChangeButton, setupGroupSelectionButtons, setupPreloadButton,setupResetButton, setupMoveToggleButton, setupSearchIcon, setupBackButtonInSVG,setupNetCheckButton, setupFixedControlsHover, setupNameButton} from './ui-controls.js';
+import {
+    setupGroupChangeButton,
+    setupGroupSelectionButtons,
+    setupPreloadButton,
+    setupResetButton,
+    setupMoveToggleButton,
+    setupSearchIcon,
+    setupBackButtonInSVG,
+    setupNetCheckButton,
+    setupFixedControlsHover,
+    setupNameButton
+} from './ui-controls.js';
 import { setupSearchInput, setupEyeToggleSystem } from './search-and-eye.js';
 
-const ALLOWED_EXTENSIONS = ['pdf','png','jpg','jpeg','webp','gif','heic','mp3','wav','m4a','aac','ogg','mp4','webm','pptx','ppt'];
-const IMAGE_EXTENSIONS = ['png','jpg','jpeg','webp','gif','heic'];
+const ALLOWED_EXTENSIONS = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'heic', 'mp3', 'wav', 'm4a', 'aac', 'ogg', 'mp4', 'webm', 'pptx', 'ppt'];
+const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'heic'];
 const EXCLUDED_FILES = ['X.pdf'];
 
 const isExcludedFile = (path) => {
@@ -27,10 +38,12 @@ const isExcludedFile = (path) => {
         return normalizedPath === cleanExcluded || fileName === cleanExcluded;
     });
 };
+
 const isSupportedFile = (path) => {
     if (isExcludedFile(path)) return false;
     return ALLOWED_EXTENSIONS.indexOf(path.split('.').pop().toLowerCase()) !== -1;
 };
+
 const isImageFile = (path) => IMAGE_EXTENSIONS.indexOf(path.split('.').pop().toLowerCase()) !== -1;
 
 const getFileEmoji = (path) => {
@@ -60,29 +73,46 @@ let _zoomRaf = null;
 
 let lastTouchAt = 0;
 if (typeof document !== 'undefined') {
-    document.addEventListener('touchstart', () => { lastTouchAt = Date.now(); }, { passive: true, capture: true });
+    document.addEventListener('touchstart', () => {
+        lastTouchAt = Date.now();
+    }, { passive: true, capture: true });
 }
 
 function ensureNetworkSetup() {
     if (_networkListenerSetup) return;
     _networkListenerSetup = true;
     setupNetworkMonitor();
-    onNetworkChange(() => { if (_hasRenderedWood) updateWoodInterface(); });
+    onNetworkChange(() => {
+        if (_hasRenderedWood) updateWoodInterface();
+    });
 }
 
 function getLocalFilesIndex() {
-    try { return JSON.parse(localStorage.getItem(LOCAL_FILES_KEY) || '{}'); }
-    catch (e) { return {}; }
+    try {
+        return JSON.parse(localStorage.getItem(LOCAL_FILES_KEY) || '{}');
+    } catch (e) {
+        return {};
+    }
 }
 
 async function getBrowserCachedFiles() {
     const now = Date.now();
-    if (_browserCachedFiles && now - _browserCachedAt < BROWSER_CACHE_MIN_INTERVAL_MS) return _browserCachedFiles;
-    if (!('caches' in window)) { _browserCachedFiles = new Set(); _browserCachedAt = now; return _browserCachedFiles; }
+    if (_browserCachedFiles && now - _browserCachedAt < BROWSER_CACHE_MIN_INTERVAL_MS) {
+        return _browserCachedFiles;
+    }
+    if (!('caches' in window)) {
+        _browserCachedFiles = new Set();
+        _browserCachedAt = now;
+        return _browserCachedFiles;
+    }
     try {
         const allCaches = await caches.keys();
         const contentCacheName = allCaches.find(n => n === CONTENT_CACHE_NAME || n.slice(-8) === '-content');
-        if (!contentCacheName) { _browserCachedFiles = new Set(); _browserCachedAt = now; return _browserCachedFiles; }
+        if (!contentCacheName) {
+            _browserCachedFiles = new Set();
+            _browserCachedAt = now;
+            return _browserCachedFiles;
+        }
         const cache = await caches.open(contentCacheName);
         const requests = await cache.keys();
         const paths = new Set();
@@ -91,7 +121,9 @@ async function getBrowserCachedFiles() {
                 const url = new URL(req.url);
                 if (url.hostname === 'raw.githubusercontent.com') {
                     const parts = url.pathname.split('/').filter(Boolean);
-                    if (parts.length >= 4) paths.add(parts.slice(3).map(decodeURIComponent).join('/'));
+                    if (parts.length >= 4) {
+                        paths.add(parts.slice(3).map(decodeURIComponent).join('/'));
+                    }
                 }
             } catch (e) {}
         }
@@ -105,7 +137,9 @@ async function getBrowserCachedFiles() {
     }
 }
 
-function normalizeRepoPath(p) { return String(p || '').trim().replace(/^(\.?\/)+/, ''); }
+function normalizeRepoPath(p) {
+    return String(p || '').trim().replace(/^(\.?\/)+/, '');
+}
 
 async function cleanStaleSWCache() {
     if (!('caches' in window) || globalFileTree.length === 0) return;
@@ -113,11 +147,14 @@ async function cleanStaleSWCache() {
         const allCaches = await caches.keys();
         const contentCacheName = allCaches.find(n => n === CONTENT_CACHE_NAME || n.slice(-8) === '-content');
         if (!contentCacheName) return;
+
         const cache = await caches.open(contentCacheName);
         const requests = await cache.keys();
 
         const treeShaMap = new Map();
-        globalFileTree.forEach(e => { if (e.type === 'blob') treeShaMap.set(e.path, e.sha); });
+        globalFileTree.forEach(e => {
+            if (e.type === 'blob') treeShaMap.set(e.path, e.sha);
+        });
 
         for (const req of requests) {
             try {
@@ -130,7 +167,9 @@ async function cleanStaleSWCache() {
                         const vParam = url.searchParams.get('v');
                         const sha = treeShaMap.get(filePath);
                         if (sha !== undefined) {
-                            if (vParam && sha && sha.indexOf(vParam) !== 0 && filePath.indexOf('thumbs/') !== 0) await cache.delete(req);
+                            if (vParam && sha && sha.indexOf(vParam) !== 0 && filePath.indexOf('thumbs/') !== 0) {
+                                await cache.delete(req);
+                            }
                         } else if (filePath.indexOf('thumbs/') !== 0) {
                             await cache.delete(req);
                         }
@@ -184,26 +223,44 @@ function _buildFolderCard(p, scale, minX) {
     let touchMoved = false, touchStartX = 0, touchStartY = 0;
 
     el.addEventListener('touchstart', (e) => {
-        if (e.touches.length > 1) { touchMoved = true; clearTimeout(thTimer); return; }
+        if (e.touches.length > 1) {
+            touchMoved = true;
+            clearTimeout(thTimer);
+            return;
+        }
         const t = e.touches[0];
         touchMoved = false;
         touchStartX = t ? t.clientX : 0;
         touchStartY = t ? t.clientY : 0;
         clearTimeout(thTimer);
-        thTimer = setTimeout(() => { if (!touchMoved) el.classList.add('touch-hover'); }, 300);
+        thTimer = setTimeout(() => {
+            if (!touchMoved) el.classList.add('touch-hover');
+        }, 300);
     }, { passive: true });
 
     el.addEventListener('touchmove', (e) => {
-        if (e.touches.length > 1) { touchMoved = true; clearTimeout(thTimer); return; }
+        if (e.touches.length > 1) {
+            touchMoved = true;
+            clearTimeout(thTimer);
+            return;
+        }
         const t = e.touches[0];
         if (!t) return;
         if (Math.abs(t.clientX - touchStartX) > 10 || Math.abs(t.clientY - touchStartY) > 10) {
-            touchMoved = true; clearTimeout(thTimer);
+            touchMoved = true;
+            clearTimeout(thTimer);
         }
     }, { passive: true });
 
-    el.addEventListener('touchend', () => { clearTimeout(thTimer); el.classList.remove('touch-hover'); }, { passive: true });
-    el.addEventListener('touchcancel', () => { clearTimeout(thTimer); el.classList.remove('touch-hover'); }, { passive: true });
+    el.addEventListener('touchend', () => {
+        clearTimeout(thTimer);
+        el.classList.remove('touch-hover');
+    }, { passive: true });
+
+    el.addEventListener('touchcancel', () => {
+        clearTimeout(thTimer);
+        el.classList.remove('touch-hover');
+    }, { passive: true });
 
     return el;
 }
@@ -267,20 +324,20 @@ function _buildFileCard(p, scale, minX, ctx) {
         el.appendChild(img);
     }
 
-const nameEl = document.createElement('div');
-nameEl.className = 'wood-card-name';
+    const nameEl = document.createElement('div');
+    nameEl.className = 'wood-card-name';
 
-const textEl = document.createElement('span');
-textEl.className = 'wood-card-name-text';
-textEl.textContent = p.cleanName;
+    const textEl = document.createElement('span');
+    textEl.className = 'wood-card-name-text';
+    textEl.textContent = p.cleanName;
 
-const iconEl = document.createElement('span');
-iconEl.className = 'wood-card-name-emoji';
-iconEl.textContent = emoji;
+    const iconEl = document.createElement('span');
+    iconEl.className = 'wood-card-name-emoji';
+    iconEl.textContent = emoji;
 
-nameEl.appendChild(textEl);
-nameEl.appendChild(iconEl);
-el.appendChild(nameEl);
+    nameEl.appendChild(textEl);
+    nameEl.appendChild(iconEl);
+    el.appendChild(nameEl);
 
     if (!downloaded) {
         const badge = document.createElement('div');
@@ -299,15 +356,25 @@ el.appendChild(nameEl);
     let hoverActive = false, lpTriggered = false;
 
     el.addEventListener('touchstart', (e) => {
-        if (e.touches.length > 1) { touchMoved = true; clearTimeout(thTimer); clearTimeout(lpTimer); return; }
+        if (e.touches.length > 1) {
+            touchMoved = true;
+            clearTimeout(thTimer);
+            clearTimeout(lpTimer);
+            return;
+        }
         const t = e.touches[0];
-        touchMoved = false; hoverActive = false; lpTriggered = false;
+        touchMoved = false;
+        hoverActive = false;
+        lpTriggered = false;
         touchStartX = t ? t.clientX : 0;
         touchStartY = t ? t.clientY : 0;
 
         clearTimeout(thTimer);
         thTimer = setTimeout(() => {
-            if (!touchMoved) { el.classList.add('touch-hover'); hoverActive = true; }
+            if (!touchMoved) {
+                el.classList.add('touch-hover');
+                hoverActive = true;
+            }
         }, 300);
 
         clearTimeout(lpTimer);
@@ -315,17 +382,26 @@ el.appendChild(nameEl);
             if (!touchMoved) {
                 lpTriggered = true;
                 if (navigator.vibrate) navigator.vibrate(50);
-                import('./pdf-viewer.js').then(({ showPDFPreview }) => showPDFPreview(p.item)).catch(() => {});
+                import('./pdf-viewer.js')
+                    .then(({ showPDFPreview }) => showPDFPreview(p.item))
+                    .catch(() => {});
             }
         }, 500);
     }, { passive: true });
 
     el.addEventListener('touchmove', (e) => {
-        if (e.touches.length > 1) { touchMoved = true; clearTimeout(thTimer); clearTimeout(lpTimer); return; }
+        if (e.touches.length > 1) {
+            touchMoved = true;
+            clearTimeout(thTimer);
+            clearTimeout(lpTimer);
+            return;
+        }
         const t = e.touches[0];
         if (!t) return;
         if (Math.abs(t.clientX - touchStartX) > 10 || Math.abs(t.clientY - touchStartY) > 10) {
-            touchMoved = true; clearTimeout(thTimer); clearTimeout(lpTimer);
+            touchMoved = true;
+            clearTimeout(thTimer);
+            clearTimeout(lpTimer);
         }
     }, { passive: true });
 
@@ -334,7 +410,10 @@ el.appendChild(nameEl);
         clearTimeout(lpTimer);
         const wasHovered = hoverActive;
         const wasLp = lpTriggered;
-        if (hoverActive) { el.classList.remove('touch-hover'); hoverActive = false; }
+        if (hoverActive) {
+            el.classList.remove('touch-hover');
+            hoverActive = false;
+        }
         if (wasHovered || wasLp) e.preventDefault();
         lpTriggered = false;
     }, { passive: false });
@@ -342,7 +421,10 @@ el.appendChild(nameEl);
     el.addEventListener('touchcancel', () => {
         clearTimeout(thTimer);
         clearTimeout(lpTimer);
-        if (hoverActive) { el.classList.remove('touch-hover'); hoverActive = false; }
+        if (hoverActive) {
+            el.classList.remove('touch-hover');
+            hoverActive = false;
+        }
         lpTriggered = false;
     }, { passive: true });
 
@@ -373,7 +455,9 @@ function _renderApiError(woodLayer) {
     const btn = msg.querySelector('.msg-action');
     btn.addEventListener('click', async () => {
         btn.textContent = '⏳ جاري التحديث...';
-        try { await refreshGlobalTree(); } catch (e) {}
+        try {
+            await refreshGlobalTree();
+        } catch (e) {}
         updateWoodInterface();
     });
     woodLayer.appendChild(msg);
@@ -436,7 +520,8 @@ export async function updateWoodInterface() {
         if (query !== '') {
             const fileName = item.path.split('/').pop().toLowerCase();
             const arabicName = autoTranslate(fileName);
-            matches = normalizeArabic(fileName).indexOf(query) !== -1 || normalizeArabic(arabicName).indexOf(query) !== -1;
+            matches = normalizeArabic(fileName).indexOf(query) !== -1 ||
+                      normalizeArabic(arabicName).indexOf(query) !== -1;
         }
         let p = item.path;
         let guard = 0;
@@ -451,7 +536,9 @@ export async function updateWoodInterface() {
 
     if (currentFolder === "") {
         backBtnText.textContent = "➡️ إلى الخريطة ➡️";
-        if (!getCurrentNavigationState()) pushNavigationState(NAV_STATE.WOOD_VIEW, { folder: "" });
+        if (!getCurrentNavigationState()) {
+            pushNavigationState(NAV_STATE.WOOD_VIEW, { folder: "" });
+        }
     } else {
         const folderName = currentFolder.split('/').pop();
         const countInCurrent = query === ''
@@ -465,7 +552,9 @@ export async function updateWoodInterface() {
             : `🔙 ${breadcrumb} ${displayLabel}`;
     }
 
-    if (groupBtnText && currentGroup) groupBtnText.textContent = `Change Group 🔄 ${currentGroup}`;
+    if (groupBtnText && currentGroup) {
+        groupBtnText.textContent = `Change Group 🔄 ${currentGroup}`;
+    }
 
     const localIndex = getLocalFilesIndex();
     const native = isNativeApp();
@@ -495,17 +584,37 @@ export async function updateWoodInterface() {
 
         let isSubjectItem = false, mainSubject = null;
         for (const subject of SUBJECT_FOLDERS) {
-            if (lowerName.indexOf(subject.toLowerCase()) === 0 ||
+            if (
+                lowerName.indexOf(subject.toLowerCase()) === 0 ||
                 lowerName.indexOf('-' + subject.toLowerCase()) !== -1 ||
-                lowerName.indexOf(subject.toLowerCase() + '-') === 0) {
-                isSubjectItem = true; mainSubject = subject; break;
+                lowerName.indexOf(subject.toLowerCase() + '-') === 0
+            ) {
+                isSubjectItem = true;
+                mainSubject = subject;
+                break;
             }
         }
-        const isHiddenFolder = HIDDEN_FOLDERS.some(h => h.toLowerCase() === lowerName) || name.charAt(0) === '.';
+
+        const isHiddenFolder =
+            HIDDEN_FOLDERS.some(h => h.toLowerCase() === lowerName) ||
+            name.charAt(0) === '.';
+
         if (isDir && !isHiddenFolder) {
-            itemsMap.set(name, { name, type: 'dir', path: folderPrefix + name, isSubject: isSubjectItem, subject: mainSubject });
+            itemsMap.set(name, {
+                name,
+                type: 'dir',
+                path: folderPrefix + name,
+                isSubject: isSubjectItem,
+                subject: mainSubject
+            });
         } else if (isValidFile && pathParts.length === 1) {
-            itemsMap.set(name, { name, type: 'file', path: item.path, isSubject: isSubjectItem, subject: mainSubject });
+            itemsMap.set(name, {
+                name,
+                type: 'file',
+                path: item.path,
+                isSubject: isSubjectItem,
+                subject: mainSubject
+            });
         }
     });
 
@@ -572,12 +681,15 @@ export async function updateWoodInterface() {
                 if (filteredCount === 0) shouldDisplay = false;
             } else {
                 const arabicName = autoTranslate(cleanName);
-                if (query !== '' &&
+                if (
+                    query !== '' &&
                     normalizeArabic(cleanName).indexOf(query) === -1 &&
-                    normalizeArabic(arabicName).indexOf(query) === -1) {
+                    normalizeArabic(arabicName).indexOf(query) === -1
+                ) {
                     shouldDisplay = false;
                 }
             }
+
             if (!shouldDisplay) continue;
 
             if (yPosition + CARD_H > MAX_Y) {
@@ -591,9 +703,14 @@ export async function updateWoodInterface() {
 
             planned.push({
                 kind: isDir ? 'folder' : 'file',
-                item: item, x: x, y: y, w: CARD_W, h: CARD_H,
-                cleanName: cleanName, filteredCount: filteredCount,
-                isSubjectSection: isSubjectSection
+                item,
+                x,
+                y,
+                w: CARD_W,
+                h: CARD_H,
+                cleanName,
+                filteredCount,
+                isSubjectSection
             });
 
             itemsAdded++;
@@ -653,7 +770,10 @@ if (typeof window !== 'undefined') {
         _browserCachedFiles = null;
         if (_hasRenderedWood) updateWoodInterface();
     });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) _browserCachedFiles = null; });
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) _browserCachedFiles = null;
+    });
 
     window.addEventListener('resize', () => {
         if (!_hasRenderedWood) return;
@@ -667,52 +787,93 @@ if (typeof window !== 'undefined') {
 export function updateWelcomeMessages() {
     const displayName = getDisplayName();
     const groupScreenH1 = document.querySelector('#group-selection-screen h1');
-    if (groupScreenH1) groupScreenH1.innerHTML = `مرحباً بك يا <span style="color: #ffca28;">${escapeHTML(displayName)}</span> إختر جروبك`;
+    if (groupScreenH1) {
+        groupScreenH1.innerHTML = `مرحباً بك يا <span style="color: #ffca28;">${escapeHTML(displayName)}</span> إختر جروبك`;
+    }
     const loadingH1 = document.querySelector('#loading-content h1');
-    if (loadingH1 && currentGroup) loadingH1.innerHTML = `أهلاً بك يا <span style="color: #ffca28;">${escapeHTML(displayName)}</span><br>في ${REPO_NAME.toUpperCase()}`;
+    if (loadingH1 && currentGroup) {
+        loadingH1.innerHTML = `أهلاً بك يا <span style="color: #ffca28;">${escapeHTML(displayName)}</span><br>في ${REPO_NAME.toUpperCase()}`;
+    }
 }
 
 export function preventInteractionWhenHidden() {
     const toggleContainer = document.getElementById('js-toggle-container');
     const searchContainer = document.getElementById('search-container');
-    if (!toggleContainer || !searchContainer) { setTimeout(preventInteractionWhenHidden, 500); return; }
-    const blockAllEvents = (e) => { e.stopPropagation(); e.preventDefault(); return false; };
-    const eventsToBlock = ['click','touchstart','touchend','mousedown','mouseup','pointerdown','pointerup','mouseover','mouseout','touchmove','contextmenu'];
+    if (!toggleContainer || !searchContainer) {
+        setTimeout(preventInteractionWhenHidden, 500);
+        return;
+    }
+
+    const blockAllEvents = (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        return false;
+    };
+
+    const eventsToBlock = [
+        'click', 'touchstart', 'touchend', 'mousedown', 'mouseup',
+        'pointerdown', 'pointerup', 'mouseover', 'mouseout',
+        'touchmove', 'contextmenu'
+    ];
+
     const toggleObserver = new MutationObserver((mutations) => {
         mutations.forEach((mutation) => {
             if (mutation.attributeName === 'class' || mutation.attributeName === 'style') {
-                const isHidden = toggleContainer.classList.contains('hidden') || toggleContainer.classList.contains('fully-hidden') || toggleContainer.style.display === 'none';
+                const isHidden =
+                    toggleContainer.classList.contains('hidden') ||
+                    toggleContainer.classList.contains('fully-hidden') ||
+                    toggleContainer.style.display === 'none';
+
                 if (isHidden) {
-                    toggleContainer.style.pointerEvents = 'none'; toggleContainer.style.visibility = 'hidden';
+                    toggleContainer.style.pointerEvents = 'none';
+                    toggleContainer.style.visibility = 'hidden';
                     eventsToBlock.forEach(t => toggleContainer.addEventListener(t, blockAllEvents, true));
                 } else {
-                    toggleContainer.style.pointerEvents = ''; toggleContainer.style.visibility = '';
+                    toggleContainer.style.pointerEvents = '';
+                    toggleContainer.style.visibility = '';
                     eventsToBlock.forEach(t => toggleContainer.removeEventListener(t, blockAllEvents, true));
                 }
             }
         });
     });
+
     const searchObserver = new MutationObserver((mutations) => {
         mutations.forEach((mutation) => {
             if (mutation.attributeName === 'class' || mutation.attributeName === 'style') {
-                const isHidden = searchContainer.classList.contains('hidden') || searchContainer.style.display === 'none';
+                const isHidden =
+                    searchContainer.classList.contains('hidden') ||
+                    searchContainer.style.display === 'none';
+
                 if (isHidden) {
-                    searchContainer.style.pointerEvents = 'none'; searchContainer.style.visibility = 'hidden';
+                    searchContainer.style.pointerEvents = 'none';
+                    searchContainer.style.visibility = 'hidden';
                     eventsToBlock.forEach(t => searchContainer.addEventListener(t, blockAllEvents, true));
                 } else {
-                    searchContainer.style.pointerEvents = ''; searchContainer.style.visibility = '';
+                    searchContainer.style.pointerEvents = '';
+                    searchContainer.style.visibility = '';
                     eventsToBlock.forEach(t => searchContainer.removeEventListener(t, blockAllEvents, true));
                 }
             }
         });
     });
+
     toggleObserver.observe(toggleContainer, { attributes: true, attributeFilter: ['class', 'style'] });
     searchObserver.observe(searchContainer, { attributes: true, attributeFilter: ['class', 'style'] });
-    if (toggleContainer.classList.contains('hidden') || toggleContainer.classList.contains('fully-hidden') || toggleContainer.style.display === 'none') {
-        toggleContainer.style.pointerEvents = 'none'; toggleContainer.style.visibility = 'hidden';
+
+    if (
+        toggleContainer.classList.contains('hidden') ||
+        toggleContainer.classList.contains('fully-hidden') ||
+        toggleContainer.style.display === 'none'
+    ) {
+        toggleContainer.style.pointerEvents = 'none';
+        toggleContainer.style.visibility = 'hidden';
     }
-    if (searchContainer.classList.contains('hidden') || searchContainer.style.display === 'none') {
-        searchContainer.style.pointerEvents = 'none'; searchContainer.style.visibility = 'hidden';
+    if (
+        searchContainer.classList.contains('hidden') ||
+        searchContainer.style.display === 'none'
+    ) {
+        searchContainer.style.pointerEvents = 'none';
+        searchContainer.style.visibility = 'hidden';
     }
 }
 
@@ -742,7 +903,8 @@ export function goUpOneFolder() {
 }
 
 registerBackLayer({
-    id: 'folder', priority: 40,
+    id: 'folder',
+    priority: 40,
     isOpen: () => currentFolder !== '',
     close: () => goUpOneFolder()
 });

@@ -14,11 +14,11 @@ let imageUrlsToLoad = [];
 let loadingProgress = { totalSteps: 0, completedSteps: 0, currentPercentage: 0 };
 
 const TREE_TIMEOUT_MS = 8000;
-const TREE_CACHE_KEY = 'cs26_tree_cache';
-const LOCAL_FILES_KEY = 'cs26_local_files';
+const TREE_CACHE_KEY = '26_tree_cache';
+const LOCAL_FILES_KEY = '26_local_files';
 const TREE_REFRESH_DEBOUNCE_MS = 3000;
 
-const SYNC_LAST_KEY = 'cs26_last_bg_sync';
+const SYNC_LAST_KEY = '26_last_bg_sync';
 const SYNC_MIN_INTERVAL_MS = 60 * 60 * 1000;
 
 let treePromise = null;
