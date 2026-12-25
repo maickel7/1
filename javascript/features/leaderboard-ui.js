@@ -1,0 +1,95 @@
+// ============================================
+// leaderboard-ui.js - دوال عرض القوائم وتحديث الواجهة
+// ============================================
+
+import { fetchTop5, LeaderboardCache, PersonalRecord } from './leaderboard-core.js';
+import { escapeHTML } from '../core/utils.js';
+
+function isCurrentEntry(e, currentDeviceId) {
+    if (!e || !currentDeviceId) return false;
+    if (e.device_id === currentDeviceId) return true;
+    return Array.isArray(e.deviceIds) && e.deviceIds.indexOf(currentDeviceId) !== -1;
+}
+
+export function renderLeaderboard(listEl, top5, currentDeviceId) {
+    if (!listEl) return;
+    if (!top5.length) {
+        listEl.innerHTML = `<li class="leaderboard-item">
+            <span class="leaderboard-rank">-</span>
+            <span class="leaderboard-name">لا توجد نتائج بعد</span>
+            <span class="leaderboard-score">-</span>
+        </li>`;
+        return;
+    }
+    const _medals = ['🥇', '🥈', '🥉'];
+    listEl.innerHTML = top5.map((e, i) => {
+        const medal = (_medals[i] !== undefined) ? _medals[i] : '';
+        const topClass = i < 3 ? `top${i + 1}` : '';
+        const cur = isCurrentEntry(e, currentDeviceId) ? 'current-player' : '';
+        return `<li class="leaderboard-item ${topClass} ${cur}">
+            <span class="leaderboard-rank">${medal} #${i + 1}</span>
+            <span class="leaderboard-name">${escapeHTML(e.name)}</span>
+            <span class="leaderboard-score">${escapeHTML(e.score)} ⭐</span>
+        </li>`;
+    }).join('');
+}
+
+export function renderLiveLeaderboard(listEl, top5, currentDeviceId, fromCache = false, statusEl = null) {
+    if (!listEl) return;
+    if (!top5.length) {
+        listEl.innerHTML = `<li class="live-lb-empty">لا توجد نتائج بعد 🎮</li>`;
+        if (statusEl) {
+            statusEl.textContent = 'فارغ';
+            statusEl.className = 'live-lb-status';
+        }
+        return;
+    }
+    const EMOJIS = ['🥇', '🥈', '🥉', '#4', '#5'];
+    listEl.innerHTML = top5.map((e, i) => {
+        const rankClass = i < 3 ? `lb-rank-${i + 1}` : '';
+        const cur = isCurrentEntry(e, currentDeviceId) ? 'lb-current' : '';
+        return `<li class="live-lb-item ${rankClass} ${cur}" style="animation-delay:${i * 60}ms">
+            <span class="live-lb-rank">${EMOJIS[i]}</span>
+            <span class="live-lb-name">${escapeHTML(e.name)}</span>
+            <span class="live-lb-score">${escapeHTML(e.score)} ⭐</span>
+        </li>`;
+    }).join('');
+    if (statusEl) {
+        statusEl.textContent = fromCache ? '📦 من الكاش' : '☁️ مُحدَّثة';
+        statusEl.className = 'live-lb-status loaded';
+    }
+}
+
+export async function loadLiveLeaderboard(listEl, currentDeviceId, statusEl = null) {
+    const cached = LeaderboardCache.load();
+    if (cached) {
+        renderLiveLeaderboard(listEl, cached, currentDeviceId, true, statusEl);
+    } else if (statusEl) {
+        statusEl.textContent = '⏳ جاري التحميل...';
+        statusEl.className = 'live-lb-status';
+    }
+
+    try {
+        const result = await fetchTop5(!!cached);
+        const data = result.data;
+        const fromCache = result.fromCache;
+        const source = result.source;
+
+        renderLiveLeaderboard(listEl, data, currentDeviceId, fromCache, statusEl);
+
+        if (statusEl && !fromCache) {
+            if (source === 'cloud') statusEl.textContent = '☁️ سحابة';
+            else if (source === 'manual') statusEl.textContent = '📋 يدوي';
+        }
+    } catch (e) {
+        if (statusEl) {
+            statusEl.textContent = '❌ خطأ';
+            statusEl.className = 'live-lb-status error';
+        }
+    }
+}
+
+export function refreshPersonalRecordUI(elementId = 'personalRecordValue') {
+    const el = document.getElementById(elementId);
+    if (el) el.textContent = PersonalRecord.get();
+}

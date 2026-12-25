@@ -1,0 +1,267 @@
+// ============================================
+// search-and-eye.js - نظام البحث وزر العين
+// ============================================
+
+import { normalizeArabic, autoTranslate, debounce, resetBrowserZoom } from '../core/utils.js';
+import { goToWood } from '../core/navigation.js';
+
+export function setupSearchInput(updateWoodInterface) {
+    const searchInput = document.getElementById('search-input');
+    if (!searchInput) return;
+
+    searchInput.onkeydown = (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            if (typeof trackSearch === 'function') trackSearch(searchInput.value);
+            goToWood();
+        }
+    };
+
+    let lastQuery = null;
+    searchInput.addEventListener('input', debounce(function (e) {
+        const mainSvg = document.getElementById('main-svg');
+        if (!mainSvg) return;
+
+        const query = normalizeArabic(e.target.value);
+        if (query === lastQuery) return;
+        lastQuery = query;
+
+        const isEmptySearch = query.length === 0;
+
+        mainSvg.querySelectorAll('rect.m:not(.list-item)').forEach(rect => {
+            const href = rect.getAttribute('data-href') || '';
+            const fullText = rect.getAttribute('data-full-text') || '';
+            const fileName = href !== '#' ? href.split('/').pop() : '';
+            const autoArabic = autoTranslate(fileName);
+
+            const label = rect.__label || rect.parentNode.querySelector(`.rect-label[data-original-for='${rect.dataset.href}']`);
+            const bg = rect.__bg || rect.parentNode.querySelector(`.label-bg[data-original-for='${rect.dataset.href}']`);
+
+            if (href === '#' || href === '') {
+                rect.style.display = 'none';
+                if (label) label.style.display = 'none';
+                if (bg) bg.style.display = 'none';
+                return;
+            }
+
+            if (!isEmptySearch) {
+                const combinedText = normalizeArabic(fullText + " " + fileName + " " + autoArabic);
+                const isMatch = combinedText.indexOf(query) !== -1;
+                rect.style.display = isMatch ? '' : 'none';
+                if (label) label.style.display = rect.style.display;
+                if (bg) bg.style.display = rect.style.display;
+            } else {
+                rect.style.display = '';
+                if (label) label.style.display = '';
+                if (bg) bg.style.display = '';
+            }
+        });
+
+        updateWoodInterface();
+    }, 250));
+}
+
+export function setupEyeToggleSystem() {
+    const eyeToggle = document.getElementById('eye-toggle');
+    const eyeToggleStandalone = document.getElementById('eye-toggle-standalone');
+    const searchContainer = document.getElementById('search-container');
+    const toggleContainer = document.getElementById('js-toggle-container');
+    const moveToggle = document.getElementById('move-toggle');
+
+    if (!eyeToggle || !searchContainer || !toggleContainer || !eyeToggleStandalone) return;
+
+    if (moveToggle) moveToggle.style.display = 'none';
+
+    toggleContainer.style.right = 'auto';
+    toggleContainer.style.bottom = 'auto';
+    eyeToggleStandalone.style.right = 'auto';
+    eyeToggleStandalone.style.bottom = 'auto';
+
+    const savePos = (left, top) => {
+        localStorage.setItem('eyeToggleLeft', left);
+        localStorage.setItem('eyeToggleTop', top);
+    };
+
+    const positionContainerByEye = (eyeLeft, eyeTop) => {
+        toggleContainer.style.left = '0px';
+        toggleContainer.style.top = '0px';
+
+        void toggleContainer.offsetWidth;
+
+        const eyeRect = eyeToggle.getBoundingClientRect();
+        const offsetX = eyeRect.left;
+        const offsetY = eyeRect.top;
+
+        let containerLeft = eyeLeft - offsetX;
+        let containerTop = eyeTop - offsetY;
+
+        const padding = 10;
+        const w = toggleContainer.offsetWidth;
+        const h = toggleContainer.offsetHeight;
+        containerLeft = Math.max(padding, Math.min(containerLeft, window.innerWidth - w - padding));
+        containerTop = Math.max(padding, Math.min(containerTop, window.innerHeight - h - padding));
+
+        toggleContainer.style.left = containerLeft + 'px';
+        toggleContainer.style.top = containerTop + 'px';
+    };
+
+    const collapseContainer = () => {
+        const eyeRect = eyeToggle.getBoundingClientRect();
+
+        document.body.classList.remove('search-is-open');
+
+        eyeToggleStandalone.style.left = eyeRect.left + 'px';
+        eyeToggleStandalone.style.top = eyeRect.top + 'px';
+
+        savePos(eyeRect.left + 'px', eyeRect.top + 'px');
+        localStorage.setItem('searchVisible', 'false');
+
+        toggleContainer.style.visibility = 'visible';
+        eyeToggleStandalone.style.visibility = 'visible';
+    };
+
+    const expandContainer = () => {
+        const standRect = eyeToggleStandalone.getBoundingClientRect();
+
+        document.body.classList.add('search-is-open');
+
+        positionContainerByEye(standRect.left, standRect.top);
+
+        savePos(standRect.left + 'px', standRect.top + 'px');
+        localStorage.setItem('searchVisible', 'true');
+
+        toggleContainer.style.visibility = 'visible';
+        eyeToggleStandalone.style.visibility = 'visible';
+    };
+
+    const savedTop = localStorage.getItem('eyeToggleTop');
+    const savedLeft = localStorage.getItem('eyeToggleLeft');
+    const searchVisible = localStorage.getItem('searchVisible') !== 'false';
+
+    if (searchVisible) {
+        document.body.classList.add('search-is-open');
+        toggleContainer.style.visibility = 'hidden';
+        eyeToggleStandalone.style.visibility = 'hidden';
+
+        requestAnimationFrame(() => {
+            toggleContainer.style.visibility = 'visible';
+            if (savedLeft && savedTop) {
+                positionContainerByEye(parseFloat(savedLeft), parseFloat(savedTop));
+            } else {
+                toggleContainer.style.left = '20px';
+                toggleContainer.style.top = '20px';
+            }
+
+            if (!localStorage.getItem('eye_intro_done')) {
+                setTimeout(() => {
+                    eyeToggle.classList.add('attention-pulse');
+                    setTimeout(() => {
+                        eyeToggle.classList.remove('attention-pulse');
+                        collapseContainer();
+                        localStorage.setItem('eye_intro_done', 'true');
+                    }, 2500);
+                }, 1000);
+            }
+        });
+    } else {
+        document.body.classList.remove('search-is-open');
+        toggleContainer.style.visibility = 'hidden';
+        eyeToggleStandalone.style.visibility = 'hidden';
+
+        requestAnimationFrame(() => {
+            eyeToggleStandalone.style.visibility = 'visible';
+            if (savedLeft && savedTop) {
+                eyeToggleStandalone.style.left = savedLeft;
+                eyeToggleStandalone.style.top = savedTop;
+            } else {
+                eyeToggleStandalone.style.left = '20px';
+                eyeToggleStandalone.style.top = '20px';
+            }
+        });
+    }
+
+    let isDragging = false;
+    let startX, startY, startLeft, startTop;
+    let dragTarget = null;
+    let pointerTarget = null;
+
+    const onPointerDown = (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+
+        pointerTarget = e.currentTarget;
+        dragTarget = (pointerTarget === eyeToggle) ? toggleContainer : eyeToggleStandalone;
+
+        const rect = dragTarget.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        startLeft = rect.left;
+        startTop = rect.top;
+
+        isDragging = false;
+        pointerTarget.setPointerCapture(e.pointerId);
+        document.body.style.userSelect = 'none';
+    };
+
+    const onPointerMove = (e) => {
+        if (!pointerTarget) return;
+
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        if (!isDragging && (Math.abs(dx) > 3 || Math.abs(dy) > 3)) {
+            isDragging = true;
+        }
+
+        if (isDragging) {
+            e.preventDefault();
+            let newLeft = startLeft + dx;
+            let newTop = startTop + dy;
+
+            const padding = 10;
+            const w = dragTarget.offsetWidth;
+            const h = dragTarget.offsetHeight;
+            const maxW = window.innerWidth - w - padding;
+            const maxH = window.innerHeight - h - padding;
+
+            newLeft = Math.max(padding, Math.min(newLeft, maxW));
+            newTop = Math.max(padding, Math.min(newTop, maxH));
+
+            dragTarget.style.left = newLeft + 'px';
+            dragTarget.style.top = newTop + 'px';
+        }
+    };
+
+    const onPointerUp = (e) => {
+        if (!pointerTarget) return;
+        pointerTarget.releasePointerCapture(e.pointerId);
+        document.body.style.userSelect = '';
+
+        if (isDragging) {
+            if (dragTarget === eyeToggleStandalone) {
+                const rect = dragTarget.getBoundingClientRect();
+                savePos(rect.left + 'px', rect.top + 'px');
+            } else if (dragTarget === toggleContainer) {
+                const eyeRect = eyeToggle.getBoundingClientRect();
+                savePos(eyeRect.left + 'px', eyeRect.top + 'px');
+            }
+        } else {
+            if (pointerTarget === eyeToggleStandalone) {
+                expandContainer();
+            } else if (pointerTarget === eyeToggle) {
+                collapseContainer();
+            }
+        }
+
+        pointerTarget = null;
+        dragTarget = null;
+        isDragging = false;
+    };
+
+    eyeToggle.addEventListener('pointerdown', onPointerDown);
+    eyeToggle.addEventListener('pointermove', onPointerMove);
+    eyeToggle.addEventListener('pointerup', onPointerUp);
+
+    eyeToggleStandalone.addEventListener('pointerdown', onPointerDown);
+    eyeToggleStandalone.addEventListener('pointermove', onPointerMove);
+    eyeToggleStandalone.addEventListener('pointerup', onPointerUp);
+}

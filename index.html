@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>CS26 | خريطة الكلية التفاعلية</title>
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cs26100.github.io/1/">
+  <meta property="og:title" content="CS26 | خريطة الكلية التفاعلية">
+  <meta property="og:description" content="خريطة تفاعلية لعرض محاضرات وسكاشن الفرقة الأولي - الفصل الدراسي الأول">
+  <meta property="og:locale" content="ar_AR">
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="CS26 Map">
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="CS26 Map">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+
+  <link rel="apple-touch-startup-image" href="splash/splash-640x1136.png"
+        media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-750x1334.png"
+        media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-1242x2208.png"
+        media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-1125x2436.png"
+        media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-828x1792.png"
+        media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-1242x2688.png"
+        media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-1284x2778.png"
+        media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-1170x2532.png"
+        media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-1179x2556.png"
+        media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-1290x2796.png"
+        media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-1536x2048.png"
+        media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-1620x2160.png"
+        media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-1640x2360.png"
+        media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-1668x2388.png"
+        media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/splash-2048x2732.png"
+        media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="version" content="2026.11.15">
+
+<script>
+(function () {
+  try {
+    var urlHex = new URLSearchParams(location.search).get('hex');
+    if (urlHex && /^[0-9A-Fa-f]{8}$/.test(urlHex)) {
+      if (!localStorage.getItem('static_hex_id')) {
+        localStorage.setItem('static_hex_id', urlHex.toUpperCase());
+      }
+      var u = new URL(location.href);
+      u.searchParams.delete('hex');
+      history.replaceState({}, '', u.pathname + (u.search || '') + u.hash);
+    }
+  } catch (e) { }
+})();
+</script>
+
+  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+  <link rel="preconnect" href="https://api.github.com" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+
+  <link rel="preload" href="style.css" as="style">
+  <link rel="preload" href="script.js" as="script" crossorigin="anonymous">
+  <link rel="preload" href="javascript/core/config.js" as="script" crossorigin="anonymous">
+
+  <link rel="modulepreload" href="javascript/ui/wood-interface.js" crossorigin="anonymous">
+  <link rel="modulepreload" href="javascript/core/state.js" crossorigin="anonymous">
+  <link rel="modulepreload" href="javascript/features/svg-processor.js" crossorigin="anonymous">
+  <link rel="modulepreload" href="javascript/ui/pdf-viewer.js" crossorigin="anonymous">
+
+  <script>
+  (function () {
+    try {
+      var addHint = function (rel, href, attrs) {
+        var link = document.createElement('link');
+        link.rel = rel;
+        link.href = href;
+        for (var k in attrs) link.setAttribute(k, attrs[k]);
+        document.head.appendChild(link);
+      };
+
+      if (!localStorage.getItem('preload_done')) {
+        addHint('modulepreload', 'javascript/features/preload-game.js', { crossorigin: 'anonymous' });
+        return;
+      }
+
+      var group = localStorage.getItem('selectedGroup');
+      var img = /^[A-F]$/.test(group || '') && localStorage.getItem('map_img:' + group);
+      if (img && /^image\/[A-F]\/[\w.-]+\.webp$/.test(img)) {
+        addHint('preload', img, { as: 'image', type: 'image/webp', fetchpriority: 'high' });
+      }
+    } catch (e) { }
+  })();
+  </script>
+
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    #ios-install-banner {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 99999;
+      background: #1a1a2e; color: #fff; padding: 14px 16px; font-family: Arial, sans-serif;
+      font-size: 14px; direction: rtl; box-shadow: 0 -2px 12px rgba(0,0,0,0.5);
+      border-top: 1px solid #333; align-items: center; gap: 12px;
+    }
+    #ios-install-banner.show { display: flex; }
+    #ios-install-banner img { width: 40px; height: 40px; border-radius: 8px; flex-shrink: 0; }
+    #ios-install-banner .banner-text { flex: 1; line-height: 1.5; }
+    #ios-install-banner .banner-text strong { display: block; margin-bottom: 2px; }
+    #ios-install-banner .banner-text span { color: #aaa; font-size: 12px; }
+    #ios-install-banner .banner-close { background: none; border: none; color: #aaa; font-size: 20px; cursor: pointer; padding: 0 4px; flex-shrink: 0; }
+    #ios-install-banner .share-icon { display: inline-block; background: #007aff; border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<div id="ios-install-banner">
+  <img src="image/0.webp" alt="أيقونة التطبيق">
+  <div class="banner-text">
+    <strong>أضف التطبيق للشاشة الرئيسية</strong>
+    <span>اضغط <span class="share-icon">⬆️</span> ثم "Add to Home Screen"</span>
+  </div>
+  <button class="banner-close" id="ios-banner-close">✕</button>
+</div>
+
+<div id="open-method-popup" class="hidden">
+  <div class="method-container">
+    <div class="method-header">
+      <h2>اختر طريقة الفتح</h2>
+      <span class="method-close" id="method-close-btn">✖️</span>
+    </div>
+    <div class="method-filename" id="method-filename">اسم الملف</div>
+    <div class="method-preview">
+      <canvas id="method-preview-canvas"></canvas>
+      <div class="method-loading" id="method-loading">⏳ جاري التحميل...</div>
+    </div>
+    <div class="method-buttons">
+      <button class="method-btn browser-btn" id="open-browser-btn">
+        <span class="method-btn-icon">🌐</span>
+        <span class="method-btn-text">Browser</span>
+      </button>
+      <button class="method-btn drive-btn" id="open-drive-btn">
+        <span class="method-btn-icon">💾</span>
+        <span class="method-btn-text">Google Drive</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="preload-screen" class="hidden">
+  <div class="preload-container">
+    <div class="logo">🏥</div>
+    <h1>جاري التحميل</h1>
+    <div class="subtitle">تجنب العدوى 🦠 واجمع العلاج 💊</div>
+
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar">0%</div>
+    </div>
+    <div class="file-status" id="fileStatus">جاري البدء...</div>
+
+    <button class="continue-btn" id="continueBtn" style="display: none; flex-direction: column; gap: 5px; padding: 15px;">
+      <span>متابعة إلى الموقع ➡️</span>
+      <span style="font-size: 12px; opacity: 1; font-weight: bold; color: #b30000;">💡 تظهر هذه الشاشة في أول زيارة فقط، بعد ذلك سيتم التحميل من الذاكرة المحلية فوراً.</span>
+    </button>
+
+    <div class="game-container" id="gameContainer">
+      <div class="game-stats">
+        <div class="game-stat">❤️ <span id="heartsDisplay">0</span></div>
+        <div class="game-stat">⭐ <span id="scoreDisplay">0</span></div>
+      </div>
+      <div id="personalRecordDisplay" title="رقمك القياسي">🏆 <span id="personalRecordValue">0</span></div>
+      <div class="runner" id="runner">👨‍⚕️</div>
+      <div class="game-overlay" id="gameOverlay">
+        <h2>🎮 انتهت اللعبة!</h2>
+        <div class="final-score" id="finalScore">النقاط: 0</div>
+        <div id="recordMessage"></div>
+        <button class="restart-btn" id="restartBtn" title="إعادة اللعب">🔄</button>
+        <div class="leaderboard">
+          <h3>🏆 أفضل 5 لاعبين عالمياً</h3>
+          <ul class="leaderboard-list" id="leaderboardList">
+            <li class="leaderboard-item"><span class="leaderboard-rank">-</span><span class="leaderboard-name">جاري التحميل...</span><span class="leaderboard-score">-</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="control-btn" id="leftBtn">➡️</button>
+      <button class="control-btn" id="rightBtn">⬅️</button>
+    </div>
+
+    <div id="live-leaderboard-section">
+      <div class="live-lb-header">
+        <span class="live-lb-title">🏆 أفضل 5 لاعبين</span>
+        <span class="live-lb-status" id="liveLeaderboardStatus">⏳ جاري التحميل...</span>
+      </div>
+      <div class="live-lb-scroll">
+        <ul class="live-lb-list" id="liveLeaderboardList">
+          <li class="live-lb-item live-lb-loading"><span class="live-lb-skeleton"></span><span class="live-lb-skeleton" style="width:60%"></span><span class="live-lb-skeleton" style="width:40px"></span></li>
+          <li class="live-lb-item live-lb-loading"><span class="live-lb-skeleton"></span><span class="live-lb-skeleton" style="width:50%"></span><span class="live-lb-skeleton" style="width:40px"></span></li>
+          <li class="live-lb-item live-lb-loading"><span class="live-lb-skeleton"></span><span class="live-lb-skeleton" style="width:70%"></span><span class="live-lb-skeleton" style="width:40px"></span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="group-selection-screen">
+  <div id="group-selection-content">
+    <img id="main-logo" src="image/0.webp" alt="CS26 Logo" />
+    <h1>اختر مجموعتك</h1>
+<button id="edit-name-btn" type="button" style="
+  margin: 8px auto 18px;
+  padding: 8px 18px;
+  border-radius: 20px;
+  border: 1px solid #ffcc00;
+  background: rgba(255,204,0,0.12);
+  color: #ffcc00;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+">✏️ تعديل الاسم</button>
+    
+    <div id="group-buttons">
+      <button class="group-btn" data-group="A"><span class="group-letter">A</span><span class="group-label">Group A</span></button>
+      <button class="group-btn" data-group="B"><span class="group-letter">B</span><span class="group-label">Group B</span></button>
+      <button class="group-btn" data-group="C"><span class="group-letter">C</span><span class="group-label">Group C</span></button>
+      <button class="group-btn" data-group="D"><span class="group-letter">D</span><span class="group-label">Group D</span></button>
+      <button class="group-btn" data-group="E"><span class="group-letter">E</span><span class="group-label">Group E</span></button>
+      <button class="group-btn" data-group="F"><span class="group-letter">F</span><span class="group-label">Group F</span></button>
+    </div>
+    <p style="color: #888; font-size: 12px; margin-top: 15px;">💡 يمكنك تغيير المجموعة لاحقاً من زر "🔄 Change Group"</p>
+  </div>
+</div>
+
+<div id="js-toggle-container" class="top">
+  <div id="search-container">
+    <input type="text" id="search-input" placeholder="ابحث باسم الملف..." autocomplete="off">
+    <span id="search-icon" class="clickable-area">🔙</span>
+  </div>
+  <div class="controls-row">
+    <span id="eye-toggle" title="إخفاء/إظهار البحث">👁️</span>
+    <div class="hover-toggle-container">
+      <span>Hover</span>
+      <label class="switch">
+        <input type="checkbox" id="js-toggle" checked>
+        <span class="slider round"></span>
+      </label>
+    </div>
+  </div>
+</div>
+
+<div id="eye-toggle-standalone" class="top">👁️</div>
+
+<div id="loading-overlay">
+  <div id="loading-content">
+    <img id="splash-image" src="image/0.webp" alt="شعار التحميل" />
+    <h1 id="project-loading-title">جاري التحميل...</h1>
+    <div id="loader-lights">
+      <div class="light-bulb" id="bulb-1"></div><div class="light-bulb" id="bulb-2"></div>
+      <div class="light-bulb" id="bulb-3"></div><div class="light-bulb" id="bulb-4"></div>
+    </div>
+    <div id="legend">
+      <div class="legend-item red">أسئلة</div><div class="legend-item yellow">محاضرات</div>
+      <div class="legend-item white">مواد أخرى</div><div class="legend-item purple">إجابات</div>
+      <div class="legend-item green">سكاشن العملي</div><div class="legend-item blue">فيديو شرح</div>
+    </div>
+  </div>
+</div>
+
+<div id="pdf-preview-popup" class="floating-preview">
+  <div class="preview-container">
+    <div class="preview-header">
+      <span class="method-close" id="preview-close-btn" role="button" aria-label="إغلاق المعاينة">✖️</span>
+      <div class="preview-title" id="preview-filename">معاينة الملف</div>
+      <button class="preview-btn preview-open-btn" id="preview-open-btn">📄 فتح</button>
+    </div>
+    <div class="preview-canvas-container">
+      <div class="preview-loading" id="preview-loading">⏳ جاري التحميل...</div>
+      <canvas id="preview-canvas"></canvas>
+    </div>
+  </div>
+</div>
+
+<div id="scroll-container">
+<div id="wood-html-layer"></div>
+<svg id="main-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" height="2454" preserveAspectRatio="xMinYMin meet">
+    <defs></defs>
+    <g transform="translate(0,0)" id="files-list-container">
+      <image data-src="image/wood.webp" x="0" y="0" width="1024" height="2454" style="pointer-events: none;" />
+    </g>
+    <g id="dynamic-links-group"></g>
+    <g id="group-specific-content"></g>
+    <g id="fixed-controls-layer">
+      <g id="change-group-btn" class="fc-btn" style="cursor: pointer;">
+        <rect class="fc-hit" x="120" y="100" width="250" height="50" rx="10"/>
+        <g class="fc-visual">
+          <rect x="120" y="100" width="250" height="50" rx="10"/>
+          <text id="group-btn-text" x="245" y="130" text-anchor="middle" dominant-baseline="middle">Change Group 🔄</text>
+        </g>
+      </g>
+      <g id="preload-btn" class="fc-btn" style="cursor: pointer;">
+        <rect class="fc-hit" x="387" y="100" width="250" height="50" rx="10"/>
+        <g class="fc-visual">
+          <rect x="387" y="100" width="250" height="50" rx="10"/>
+          <text x="512" y="130" text-anchor="middle" dominant-baseline="middle">Loading screen 🎮</text>
+        </g>
+      </g>
+      <g id="reset-btn" class="fc-btn" style="cursor: pointer;">
+        <rect class="fc-hit" x="654" y="100" width="250" height="50" rx="10"/>
+        <g class="fc-visual">
+          <rect x="654" y="100" width="250" height="50" rx="10"/>
+          <text id="reset-btn-text" x="779" y="130" text-anchor="middle" dominant-baseline="middle">Clear cache 🗑</text>
+        </g>
+      </g>
+      <g id="back-button-group" class="fc-btn" style="cursor: pointer;">
+        <rect class="fc-hit" x="112" y="160" width="800" height="70" rx="15"/>
+        <g class="fc-visual">
+          <rect id="back-btn" x="112" y="160" width="800" height="70" rx="15"/>
+          <text x="512" y="195" id="back-btn-text" text-anchor="middle" dominant-baseline="middle">➡️ إلى الخريطة ➡️</text>
+        </g>
+      </g>
+      <g id="update-btn" class="fc-btn" style="cursor: pointer;">
+        <rect class="fc-hit" x="520" y="14" width="384" height="56" rx="10"/>
+        <g class="fc-visual">
+          <rect x="520" y="14" width="384" height="56" rx="10"/>
+          <text id="update-btn-text" x="712" y="43" text-anchor="middle" dominant-baseline="middle">🌐 تحديث الموقع</text>
+        </g>
+      </g>
+      <g id="app-btn" class="fc-btn" style="cursor: pointer;">
+        <rect class="fc-hit" x="120" y="14" width="384" height="56" rx="10"/>
+        <g class="fc-visual">
+          <rect x="120" y="14" width="384" height="56" rx="10"/>
+          <text id="app-btn-text" x="312" y="43" text-anchor="middle" dominant-baseline="middle">📱 تحميل التطبيق</text>
+        </g>
+      </g>
+      <g id="net-check-btn" class="fc-btn" style="cursor: pointer;">
+        <rect class="fc-hit" x="12" y="14" width="92" height="216" rx="12"/>
+        <g class="fc-visual">
+          <rect id="net-check-rect" x="12" y="14" width="92" height="216" rx="12"/>
+          <text id="net-check-icon" x="58" y="62" text-anchor="middle" font-size="32" fill="#fff">🌐</text>
+          <text id="net-check-label" x="58" y="108" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff" style="font-family: Arial, sans-serif;">ON</text>
+          <text id="net-check-hint" x="58" y="158" text-anchor="middle" font-size="24" fill="#ddd" style="font-family: Arial, sans-serif;">
+            <tspan x="58" dy="0">🔄</tspan>
+            <tspan x="58" dy="38">👆</tspan>
+          </text>
+        </g>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<script type="module" src="script.js"></script>
+<script src="tracker.js"></script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+      .then(registration => registration.update())
+      .catch(err => console.error('❌ فشل تسجيل SW:', err));
+  });
+
+  let hadController = !!navigator.serviceWorker.controller;
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) { hadController = true; return; }
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+}
+</script>
+
+<script>
+(function () {
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.navigator.standalone === true;
+  const dismissed = localStorage.getItem('ios_banner_dismissed');
+  if (isIOS && !isStandalone && !dismissed) {
+    const banner = document.getElementById('ios-install-banner');
+    setTimeout(() => { if (banner) banner.classList.add('show'); }, 500);
+    const closeBtn = document.getElementById('ios-banner-close');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => {
+        banner.classList.remove('show');
+        localStorage.setItem('ios_banner_dismissed', '1');
+      });
+    }
+  }
+})();
+</script>
+
+<script>
+(function () {
+  var ready = false;
+  window.__appBooted = function () { ready = true; };
+
+  setTimeout(function () {
+    if (ready || window.__appBooted === true) return;
+    console.error('⚠️ التطبيق الرئيسي لم يشتغل — تفعيل fallback');
+
+    document.querySelectorAll('.group-btn').forEach(function (btn) {
+      if(btn.dataset.fallbackWired) return;
+      btn.dataset.fallbackWired = "1";
+      btn.addEventListener('click', function () {
+        var g = btn.getAttribute('data-group');
+        if (!g) return;
+        try {
+          localStorage.setItem('selectedGroup', g);
+          localStorage.setItem('preload_done', 'true');
+        } catch (e) {}
+        location.reload();
+      });
+    });
+
+    var banner = document.createElement('div');
+    banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999999;' +
+      'background:#c62828;color:#fff;padding:12px;text-align:center;' +
+      'font-family:Arial,sans-serif;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,0.5)';
+    banner.innerHTML = '⚠️ فشل تحميل بعض أجزاء التطبيق.' +
+      ' <button id="fallback-retry" style="margin:0 10px;padding:6px 16px;' +
+      'border:0;border-radius:6px;background:#fff;color:#c62828;font-weight:bold;cursor:pointer">' +
+      '🔄 إعادة المحاولة</button>' +
+      '<button id="fallback-hard" style="padding:6px 16px;' +
+      'border:0;border-radius:6px;background:#ffca28;color:#000;font-weight:bold;cursor:pointer">' +
+      '🗑 إعادة تعيين قوية</button>';
+    document.body.appendChild(banner);
+
+    document.getElementById('fallback-retry').addEventListener('click', function () {
+      location.reload();
+    });
+
+    document.getElementById('fallback-hard').addEventListener('click', function () {
+      if (!confirm('⚠️ ده هيمسح الكاش والبيانات المحلية (الـ HEX هيتحفظ). هل تريد الاستمرار؟')) return;
+      (async function () {
+        var hex = null;
+        try { hex = localStorage.getItem('static_hex_id'); } catch (e) {}
+        try { if ('serviceWorker' in navigator) { var regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(function (r) { return r.unregister(); })); } } catch (e) {}
+        try { if ('caches' in window) { var keys = await caches.keys(); await Promise.all(keys.map(function (k) { return caches.delete(k); })); } } catch (e) {}
+        try { localStorage.clear(); if (hex) localStorage.setItem('static_hex_id', hex); } catch (e) {}
+        location.href = location.origin + location.pathname + '?hr=' + Date.now();
+      })();
+    });
+  }, 3000);
+})();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+</body>
+</html>
