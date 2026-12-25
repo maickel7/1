@@ -5,7 +5,6 @@ B:["707AECFC"],
 C:["707AECFC"],
 D:[""],
 E:[""],
-F:[""],
 };
 const rng = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 const MINIMAL_TEMPLATE = {sat: { transform:"translate(0,1024)", slots:[{x:1023,y:2453,w:1,h:1}] }};
