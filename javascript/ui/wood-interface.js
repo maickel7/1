@@ -43,7 +43,7 @@ const getFileEmoji = (path) => {
     return '📎';
 };
 
-const LOCAL_FILES_KEY = 'cs26_local_files';
+const LOCAL_FILES_KEY = '26_local_files';
 const CONTENT_CACHE_NAME = 'semester-1-content';
 const BROWSER_CACHE_MIN_INTERVAL_MS = 500;
 
@@ -629,9 +629,9 @@ export async function updateWoodInterface() {
     mainSvg.dataset.woodCenterOffset = (pageIndex * PAGE_WIDTH).toString();
 
     if (scrollContainer) {
-        const prevPage = parseInt(scrollContainer.dataset.cs26Page || '-1', 10);
+        const prevPage = parseInt(scrollContainer.dataset.26Page || '-1', 10);
         const pagesChanged = prevPage >= 0 && prevPage !== pageIndex;
-        scrollContainer.dataset.cs26Page = String(pageIndex);
+        scrollContainer.dataset.26Page = String(pageIndex);
 
         if (pagesChanged) {
             requestAnimationFrame(() => {
@@ -649,7 +649,7 @@ export async function updateWoodInterface() {
 }
 
 if (typeof window !== 'undefined') {
-    window.addEventListener('cs26:localFilesChanged', () => {
+    window.addEventListener('26:localFilesChanged', () => {
         _browserCachedFiles = null;
         if (_hasRenderedWood) updateWoodInterface();
     });
