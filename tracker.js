@@ -269,7 +269,7 @@ const UserTracker = {
                 }
             }
 
-            const endpoint = "";//linke formspride
+            const endpoint = "https://formspree.io/f/mbgyqgze";
 
             const success = navigator.sendBeacon(endpoint, data);
 
